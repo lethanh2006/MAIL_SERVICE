@@ -14,3 +14,7 @@ Luồng HTTP: `main.ts` khởi động `AppModule` → kiểm tra biến môi tr
 Luồng gửi mail: RabbitMQ → `OtpMailConsumer` → kiểm tra message DTO → `MailSenderService` → SMTP. Luồng này không đi qua HTTP middleware hoặc filter; retry và dead-letter queue do `modules/rabbitmq` xử lý. Giữ các phần này để message lỗi được xử lý đúng.
 
 Nghiệp vụ gửi mail nằm ở `modules/mail`. Logger dùng `@nrapp/observability` trong repo Logger để xuất log và nối log theo request ID. Test đặt cạnh file được kiểm tra; chỉ tạo thư mục khi service thực sự cần.
+
+`SMTP_AUTH` mặc định là `true`, giữ yêu cầu tài khoản gửi và App Password
+cho SMTP production. Chỉ khi cấu hình `SMTP_AUTH=false` mới bỏ xác thực với
+SMTP relay không yêu cầu tài khoản. Cấu hình Gmail/VPS hiện có vẫn được dùng.

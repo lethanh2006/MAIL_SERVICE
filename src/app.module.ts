@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
+
 import { validateEnvironment } from './common/config/environment';
 import { CoreModule } from './core/core.module';
 import { HealthModule } from './modules/health/health.module';
@@ -15,8 +16,8 @@ import { RabbitMQModule } from './modules/rabbitmq/rabbitmq.module';
     }),
     CoreModule,
     RabbitMQModule,
-    MailModule,
     HealthModule,
+    MailModule,
   ],
 })
 export class AppModule {}

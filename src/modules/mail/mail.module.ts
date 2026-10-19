@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
-import { OtpMailConsumer } from './otp-mail.consumer';
+
 import { MailSenderService } from './mail-sender.service';
+import { OtpMailConsumer } from './otp-mail.consumer';
 
 @Module({
   providers: [MailSenderService, OtpMailConsumer],

@@ -1,24 +1,19 @@
 import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 import { flushLogger, logException } from '@nrapp/observability';
+
 import { AppModule } from './app.module';
 import { appLogger, nestLogger } from './common/logging/logger';
 
 async function bootstrap(): Promise<void> {
-  const app = await NestFactory.create(AppModule, {
-    logger: nestLogger,
-  });
+  const app = await NestFactory.create(AppModule, { logger: nestLogger });
   app.enableShutdownHooks();
 
-  const configService = app.get(ConfigService);
-  const port = configService.getOrThrow<number>('PORT');
-  await app.listen(port, '0.0.0.0');
-
+  // PORT đã được validateEnvironment kiểm tra và gán mặc định.
+  const port = app.get(ConfigService).getOrThrow<number>('PORT');
+  await app.listen(port);
   appLogger.info(
-    {
-      'event.name': 'service.started',
-      'server.port': port,
-    },
+    { 'event.name': 'service.started', 'server.port': port },
     'Mail service đã khởi động',
   );
 }

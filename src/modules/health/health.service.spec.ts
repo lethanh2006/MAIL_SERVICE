@@ -1,4 +1,5 @@
 import { ServiceUnavailableException } from '@nestjs/common';
+
 import type { MailSenderService } from '../mail/mail-sender.service';
 import type { RabbitMQService } from '../rabbitmq/rabbitmq.service';
 import { HealthService } from './health.service';

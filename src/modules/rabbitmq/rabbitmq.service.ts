@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import {
   Injectable,
   Logger,
@@ -11,9 +12,9 @@ import {
   SAFE_REQUEST_ID,
 } from '@nrapp/observability';
 import * as amqp from 'amqplib';
-import { randomUUID } from 'node:crypto';
-import { toError } from '../../common/utils/error.util';
+
 import { appLogger } from '../../common/logging/logger';
+import { toError } from '../../common/utils/error.util';
 import { decideRetry, retryCountFrom } from './retry-policy';
 
 export interface RabbitMessage {

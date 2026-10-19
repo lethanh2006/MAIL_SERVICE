@@ -1,36 +1,51 @@
+import {
+  getLogContext,
+  REQUEST_ID_HEADER,
+  SAFE_REQUEST_ID,
+} from '@nrapp/observability';
 import type { NextFunction, Response } from 'express';
+
 import type { RequestWithContext } from '../interfaces/request-context.interface';
-import { REQUEST_ID_HEADER } from '@nrapp/observability';
 import { RequestIdMiddleware } from './request-id.middleware';
 
 describe('RequestIdMiddleware', () => {
   const middleware = new RequestIdMiddleware();
 
-  it('giữ request id hợp lệ từ upstream', () => {
+  it('giữ request ID hợp lệ do Gateway gửi tới', () => {
+    const result = runMiddleware('gateway-request-123');
+
+    expect(result.request.requestContext).toEqual({
+      requestId: 'gateway-request-123',
+    });
+    expect(result.context).toEqual({ request_id: 'gateway-request-123' });
+  });
+
+  it('thay request ID sai định dạng bằng ID an toàn', () => {
+    const result = runMiddleware('../../unsafe request-id');
+    const requestId = result.request.requestContext?.requestId;
+
+    expect(requestId).toMatch(SAFE_REQUEST_ID);
+    expect(requestId).not.toBe('../../unsafe request-id');
+    expect(result.request.headers[REQUEST_ID_HEADER]).toBe(requestId);
+    expect(result.setHeader).toHaveBeenCalledWith(REQUEST_ID_HEADER, requestId);
+  });
+
+  function runMiddleware(incomingRequestId?: string) {
     const request = {
-      headers: { [REQUEST_ID_HEADER]: 'req-123' },
+      headers: incomingRequestId
+        ? { [REQUEST_ID_HEADER]: incomingRequestId }
+        : {},
     } as unknown as RequestWithContext;
     const setHeader = jest.fn();
     const response = { setHeader } as unknown as Response;
-    const next = jest.fn() as NextFunction;
+    let context: Record<string, unknown> = {};
+    const next = jest.fn(() => {
+      context = getLogContext();
+    }) as NextFunction;
 
     middleware.use(request, response, next);
 
-    expect(request.requestContext?.requestId).toBe('req-123');
-    expect(setHeader).toHaveBeenCalledWith(REQUEST_ID_HEADER, 'req-123');
     expect(next).toHaveBeenCalledTimes(1);
-  });
-
-  it('sinh UUID khi request id không an toàn', () => {
-    const request = {
-      headers: { [REQUEST_ID_HEADER]: 'không hợp lệ' },
-    } as unknown as RequestWithContext;
-    const response = { setHeader: jest.fn() } as unknown as Response;
-
-    middleware.use(request, response, jest.fn());
-
-    expect(request.requestContext?.requestId).toMatch(
-      /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/,
-    );
-  });
+    return { context, request, setHeader };
+  }
 });

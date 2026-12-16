@@ -17,4 +17,4 @@ Nghiệp vụ gửi mail nằm ở `modules/mail`. Logger dùng `@nrapp/observab
 
 `SMTP_AUTH` mặc định là `true`, giữ yêu cầu tài khoản gửi và App Password
 cho SMTP production. Chỉ khi cấu hình `SMTP_AUTH=false` mới bỏ xác thực với
-SMTP relay không yêu cầu tài khoản. Cấu hình Gmail/VPS hiện có vẫn được dùng.
+SMTP relay không yêu cầu tài khoản. Cấu hình Gmail hiện có vẫn được dùng.
